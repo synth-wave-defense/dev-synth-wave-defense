@@ -1482,14 +1482,35 @@
 // Application Bootstrap: Loads save data, configures audio systems, initializes build panel, and launches game loop.
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) forcePauseForBackground();
-  else musicResume();
+  else if (!window.__isAdShowing) musicResume();
 });
 window.addEventListener('blur', forcePauseForBackground);
 document.addEventListener('pause', forcePauseForBackground, false);
 window.addEventListener('pagehide', () => {
+  if (typeof sfxStopBeams === 'function') sfxStopBeams();
+  if (typeof musicSuspend === 'function') musicSuspend();
   if (typeof saveActiveBattleSnapshot === 'function') saveActiveBattleSnapshot();
   saveGame(true);
 });
+// [HTM.CVM]
+window.addEventListener('beforeunload', () => {
+  if (typeof sfxStopBeams === 'function') sfxStopBeams();
+  if (typeof musicSuspend === 'function') musicSuspend();
+  if (typeof saveActiveBattleSnapshot === 'function') saveActiveBattleSnapshot();
+  saveGame(true);
+});
+try {
+  const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (capApp && typeof capApp.addListener === 'function') {
+    capApp.addListener('appStateChange', ({ isActive }) => {
+      if (!isActive) {
+        forcePauseForBackground();
+      } else if (!window.__isAdShowing) {
+        musicResume();
+      }
+    });
+  }
+} catch (e) {}
 
 document.addEventListener('backbutton', (e) => {
   if (e && e.preventDefault) e.preventDefault();

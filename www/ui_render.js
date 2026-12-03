@@ -851,9 +851,10 @@ function drawTowerModel(type, angle, color, level = 1, glow = '#00e5ff', isDisab
     ctx.restore();
 
     const mx = (23 + ext + recShift * 1.4) * fore;
+    const isMortarFlash = !!(extra && extra.mortarFlash) && !isDisabled;
     ctx.beginPath();
     ctx.ellipse(mx, 0, 3.2, 5.5, 0, 0, Math.PI * 2);
-    ctx.fillStyle = (isFiring && !isDisabled) ? '#ffffff' : TOWER_DARK;
+    ctx.fillStyle = isMortarFlash ? '#ffffff' : TOWER_DARK;
     ctx.fill();
     ctx.strokeStyle = col;
     ctx.lineWidth = 1.8;
@@ -1144,6 +1145,9 @@ function render(now) {
 
   towers.forEach(t => {
     if (fxDt > 0 && (t.type === 'gun' || t.type === 'mortar' || t.type === 'stasis')) {
+      if (t.type === 'mortar') {
+        t._mortarFlashTimer = Math.max(0, (t._mortarFlashTimer || 0) - fxDt);
+      }
       if (t._fxPrevLastFire !== undefined && t.lastFire < t._fxPrevLastFire) {
         if (t.type === 'stasis') {
           const rSq = (t.range || 110) * (t.range || 110);
@@ -1155,6 +1159,9 @@ function render(now) {
             }
           }
         } else {
+          if (t.type === 'mortar') {
+            t._mortarFlashTimer = 0.22;
+          }
           const cosA = Math.cos(t.angle), sinA = Math.sin(t.angle);
           const side = t.type === 'gun' ? ((t.shotIndex || 0) === 0 ? -3.5 : 3.5) : 0;
           const mDist = t.type === 'mortar' ? 14 : 24;
@@ -1175,7 +1182,7 @@ function render(now) {
     drawTowerModel(
       t.type, t.angle, t.color, t.level, t.glow,
       t.disabledTimer > 0, isCooling, isTeslaShooting || isBeamShooting, meltHeatProgress,
-      { x: t.x, y: t.y, target: t.target, time: nowSec, lastFire: t.lastFire, shotIndex: t.shotIndex || 0 }
+      { x: t.x, y: t.y, target: t.target, time: nowSec, lastFire: t.lastFire, shotIndex: t.shotIndex || 0, mortarFlash: (t._mortarFlashTimer || 0) > 0 }
     );
 
     if (t.disabledTimer > 0) {

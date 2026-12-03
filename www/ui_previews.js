@@ -1531,7 +1531,8 @@ const MilestoneTowerPreview = (() => {
         pCtx.save();
         pCtx.translate(_tower.x, _tower.y);
         drawTowerModel(_type, _tower.angle, tCol, 1, tGlow, false, _tower.isCooling, isShooting, _tower.heatProgress, {
-          x: _tower.x, y: _tower.y, target: isRail ? null : target, time: _simTime, lastFire: _tower.lastFire, shotIndex: _tower.shotIndex
+          x: _tower.x, y: _tower.y, target: isRail ? null : target, time: _simTime, lastFire: _tower.lastFire, shotIndex: _tower.shotIndex,
+          mortarFlash: (_type === 'mortar' && (_simTime - _tower.lastFire) >= 0 && (_simTime - _tower.lastFire) < 0.22)
         });
         pCtx.restore();
       }

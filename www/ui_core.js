@@ -1865,16 +1865,14 @@ function updateInspectUI() {
   const nameEl = document.getElementById('inspectName');
   if (nameEl) nameEl.textContent = TOWER_NAMES[t.type] || t.type;
 
+  // 3 upgrade segments: 0/3 on Lv.1 (base), 1/3 on Lv.2, 2/3 on Lv.3, 3/3 on Lv.4 (MAX)
+  const upgradesCount = Math.max(0, (t.level || 1) - 1);
   const lvlTextEl = document.getElementById('inspectLvlText');
   if (lvlTextEl) {
-    const lvlPrefix = (typeof window.t === 'function' && window.t('lvl_short')) ? window.t('lvl_short') : 'LVL';
-    lvlTextEl.textContent = (typeof window.t === 'function' && window.t('level_n_short', { n: curLvl }))
-      ? window.t('level_n_short', { n: curLvl })
-      : `${lvlPrefix} ${curLvl}`;
+    const rawUpgLabel = (typeof window.t === 'function') ? window.t('tower_upg_short') : '';
+    const upgPrefix = (rawUpgLabel && rawUpgLabel !== 'tower_upg_short') ? rawUpgLabel : 'Upg.';
+    lvlTextEl.textContent = `${upgPrefix} ${upgradesCount}`;
   }
-
-  // 3 upgrade segments: 0/3 on Lv.1 (base), 1/3 on Lv.2, 2/3 on Lv.3, 3/3 on Lv.4 (MAX)
-  const upgradesCount = Math.max(0, curLvl - 1);
   for (let barIdx = 1; barIdx <= 3; barIdx++) {
     const seg = document.getElementById(`lvlBar${barIdx}`);
     if (seg) {

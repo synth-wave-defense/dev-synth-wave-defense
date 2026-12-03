@@ -567,7 +567,7 @@ const SFX = (function () {
 
     // [AUD.AM]
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) resume();
+      if (!document.hidden && !window.__isAdShowing) resume();
     });
   }
 

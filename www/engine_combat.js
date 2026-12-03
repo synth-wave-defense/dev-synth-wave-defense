@@ -1398,7 +1398,7 @@ function update(dt) {
     const rangeSq = t.range * t.range;
     const isLockingTowerType = (typeof LOCKED_TARGET_TOWERS !== 'undefined' ? LOCKED_TARGET_TOWERS : ['laser', 'melter']).includes(t.type);
 
-    if (isLockingTowerType && t.target && enemies.includes(t.target) && t.target.hp > 0) {
+    if (isLockingTowerType && t.target && enemies.includes(t.target) && t.target.hp > 0 && !t.target.revivePushAnim) {
       const dxL = t.target.x - t.x;
       const dyL = t.target.y - t.y;
       if (dxL * dxL + dyL * dyL <= rangeSq) target = t.target;
@@ -1407,6 +1407,7 @@ function update(dt) {
     if (!target) {
       let maxDistProgress = -1;
       for (let e of enemies) {
+        if (e.revivePushAnim) continue;
         const dx = e.x - t.x;
         const dy = e.y - t.y;
         if (dx * dx + dy * dy <= rangeSq && WAYPOINTS[e.wpIndex]) {
@@ -1561,6 +1562,7 @@ function update(dt) {
           let nextTarget = null;
           let minDist = jumpRadius;
           for (let e of enemies) {
+            if (e.revivePushAnim) continue;
             if (!hitTargets.includes(e)) {
               const d = Math.hypot(e.x - currentChainSource.x, e.y - currentChainSource.y);
               if (d < minDist) {
@@ -1595,7 +1597,7 @@ function update(dt) {
         enemies.forEach(e => {
           const dxS = e.x - t.x;
           const dyS = e.y - t.y;
-          if (dxS * dxS + dyS * dyS <= rangeSq && !e.isShielded) {
+          if (dxS * dxS + dyS * dyS <= rangeSq && !e.isShielded && !e.revivePushAnim) {
             const stasisPowerLvl = getBattleUpgradeEffectiveLevel('stasis_power');
             const baseSlow = (t.slowFactor !== undefined) ? t.slowFactor : (TOWER_CONFIGS.stasis.slowFactor || 0.30);
             const baseDur = (t.slowDuration !== undefined) ? t.slowDuration : (TOWER_CONFIGS.stasis.slowDuration || 1.4);
@@ -1726,7 +1728,7 @@ function update(dt) {
           const distSq = (e.x - projX) * (e.x - projX) + (e.y - projY) * (e.y - projY);
           const hitR = e.radius + 14;
 
-          if (distSq <= hitR * hitR && !e.isShielded) {
+          if (distSq <= hitR * hitR && !e.isShielded && !e.revivePushAnim) {
             const wasAlive = e.hp > 0;
             e.hp -= t.damage;
             if (wasAlive && e.hp <= 0 && e.type !== 'swarm') {
@@ -1773,25 +1775,27 @@ function update(dt) {
       const hitAngle = Math.atan2(dy, dx);
 
       if (dist <= step) {
-        if (!p.target.isShielded) {
-          p.target.hp -= p.damage;
-          checkEnemyEnrage(p.target);
-          if (typeof createFloatingDamage === 'function') {
-            createFloatingDamage(p.target.x, p.target.y, p.damage, p.color || '#00e5ff');
-          }
-          applyEnemyHitReaction(p.target, hitAngle, false);
-          if (typeof createHitImpactFx === 'function') {
-            createHitImpactFx(p.target.x, p.target.y, p.color || '#00e5ff', 'bullet', hitAngle);
+        if (!p.target.revivePushAnim) {
+          if (!p.target.isShielded) {
+            p.target.hp -= p.damage;
+            checkEnemyEnrage(p.target);
+            if (typeof createFloatingDamage === 'function') {
+              createFloatingDamage(p.target.x, p.target.y, p.damage, p.color || '#00e5ff');
+            }
+            applyEnemyHitReaction(p.target, hitAngle, false);
+            if (typeof createHitImpactFx === 'function') {
+              createHitImpactFx(p.target.x, p.target.y, p.color || '#00e5ff', 'bullet', hitAngle);
+            } else {
+              createShockwave(p.target.x, p.target.y, 14, p.color || '#00e5ff');
+            }
+            createDamageShards(p.target.x, p.target.y, p.target.color, p.damage, false);
+            createImpactSmoke(p.target.x, p.target.y, 11);
           } else {
-            createShockwave(p.target.x, p.target.y, 14, p.color || '#00e5ff');
+            if (typeof createHitImpactFx === 'function') {
+              createHitImpactFx(p.target.x, p.target.y, '#60a5fa', 'shield', hitAngle);
+            }
+            createDamageShards(p.target.x, p.target.y, '#60a5fa', 10, false);
           }
-          createDamageShards(p.target.x, p.target.y, p.target.color, p.damage, false);
-          createImpactSmoke(p.target.x, p.target.y, 11);
-        } else {
-          if (typeof createHitImpactFx === 'function') {
-            createHitImpactFx(p.target.x, p.target.y, '#60a5fa', 'shield', hitAngle);
-          }
-          createDamageShards(p.target.x, p.target.y, '#60a5fa', 10, false);
         }
         projectiles.splice(i, 1);
       } else {
@@ -1818,7 +1822,7 @@ function update(dt) {
           const dy = e.y - p.targetY;
           const distSq = dx * dx + dy * dy;
 
-          if (distSq <= splashSq && !e.isShielded) {
+          if (distSq <= splashSq && !e.isShielded && !e.revivePushAnim) {
             hitCount++;
             if (!hitEnemyColor) hitEnemyColor = e.color;
             const d = Math.sqrt(distSq);
@@ -1934,7 +1938,7 @@ function update(dt) {
     lb.elapsed = (lb.elapsed || 0) + dt;
     lb.life -= dt;
 
-    if (!lb.hasDealtDamage && !lb.targetRef.isShielded && enemies.includes(lb.targetRef)) {
+    if (!lb.hasDealtDamage && !lb.targetRef.isShielded && !lb.targetRef.revivePushAnim && enemies.includes(lb.targetRef)) {
       lb.hasDealtDamage = true;
       lb.targetRef.hp -= lb.damage;
       checkEnemyEnrage(lb.targetRef);

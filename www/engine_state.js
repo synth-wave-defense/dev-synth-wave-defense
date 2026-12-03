@@ -119,6 +119,7 @@ const REWARDED_AD_UNIT_ID = 'demo-rewarded-yandex';
 let isAdsInitialized = false;
 let isRewardAdReady = false;
 let activeAdCallbacks = { onRewarded: null, onNotRewarded: null, rewardedFlag: false };
+window.__isAdShowing = false;
 
 // --- Глобальные обработчики событий нативного моста (вызываются из Java) ---
 
@@ -147,7 +148,10 @@ function handleAdRewarded() {
 
 function handleAdDismissed() {
   logAdEvent('Reward Ad Dismissed');
+  window.__isAdShowing = false;
+  suppressBackgroundPauseUntil = 0;
   isRewardAdReady = false;
+  if (!document.hidden) musicResume();
   if (window.AdDiagnostics) {
     window.AdDiagnostics.videoReady = false;
   }
@@ -171,12 +175,15 @@ function handleAdDismissed() {
 
 function handleAdFailedToShow(reason) {
   const errStr = reason || 'Show error';
+  window.__isAdShowing = false;
+  suppressBackgroundPauseUntil = 0;
   if (window.AdDiagnostics) {
     window.AdDiagnostics.videoReady = false;
     window.AdDiagnostics.lastError = errStr;
   }
   logAdEvent('Show Error: ' + errStr);
   isRewardAdReady = false;
+  if (!document.hidden) musicResume();
 
   const cbFail = activeAdCallbacks.onNotRewarded;
   activeAdCallbacks = { onRewarded: null, onNotRewarded: null, rewardedFlag: false };

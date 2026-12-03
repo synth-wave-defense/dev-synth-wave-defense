@@ -944,6 +944,8 @@ function togglePause() {
 
 // [ENG.BI]
 function forcePauseForBackground() {
+  sfxStopBeams();
+  musicSuspend();
   if (gameState === 'PLAYING' || gameState === 'PAUSED') {
     saveActiveBattleSnapshot();
   }
@@ -951,8 +953,6 @@ function forcePauseForBackground() {
     saveGame();
     return;
   }
-  sfxStopBeams();
-  musicSuspend();
   if (gameState === 'PLAYING') {
     gameState = 'PAUSED';
     if (typeof showSettings === 'function') {
@@ -1125,6 +1125,9 @@ async function showAdPlaceholder(onRewarded, onNotRewarded) {
         logAdEvent('Calling NativeBridge.showRewardedAd()...');
 
         if (typeof suppressBackgroundPause === 'function') suppressBackgroundPause(60000);
+        window.__isAdShowing = true;
+        sfxStopBeams();
+        musicSuspend();
         bridge.showRewardedAd();
         return;
       } else {
@@ -1136,6 +1139,9 @@ async function showAdPlaceholder(onRewarded, onNotRewarded) {
         return;
       }
     } catch (e) {
+      window.__isAdShowing = false;
+      suppressBackgroundPauseUntil = 0;
+      if (!document.hidden) musicResume();
       const errStr = (e && e.message) ? e.message : String(e);
       if (window.AdDiagnostics) window.AdDiagnostics.lastError = errStr;
       logAdEvent('Native Show Exception: ' + errStr);
@@ -1150,6 +1156,9 @@ async function showAdPlaceholder(onRewarded, onNotRewarded) {
   if (window.Ya && window.Ya.Context && window.Ya.Context.AdvManager) {
     let webRewarded = false;
     logAdEvent('Calling Web AdvManager (rewarded)...');
+    window.__isAdShowing = true;
+    sfxStopBeams();
+    musicSuspend();
     window.Ya.Context.AdvManager.render({
       blockId: REWARDED_AD_UNIT_ID,
       type: 'rewarded',
@@ -1159,6 +1168,8 @@ async function showAdPlaceholder(onRewarded, onNotRewarded) {
         logAdEvent('Web onRewarded: ' + webRewarded);
       },
       onClose: function() {
+        window.__isAdShowing = false;
+        if (!document.hidden) musicResume();
         logAdEvent('Web Ad Closed');
         if (webRewarded) {
           if (typeof onRewarded === 'function') onRewarded();
@@ -1167,6 +1178,8 @@ async function showAdPlaceholder(onRewarded, onNotRewarded) {
         }
       },
       onError: function(err) {
+        window.__isAdShowing = false;
+        if (!document.hidden) musicResume();
         const errStr = JSON.stringify(err);
         if (window.AdDiagnostics) window.AdDiagnostics.lastError = errStr;
         logAdEvent('Web Ad Error: ' + errStr);
@@ -1935,8 +1948,15 @@ function acceptEmergencyRevive() {
       if (typeof createExplosion === 'function') createExplosion(basePt.x, basePt.y, 100);
       if (typeof createDamageShards === 'function') createDamageShards(basePt.x, basePt.y, '#00e5ff', 50, false);
       triggerImpactFeedback('heavy', 'heavy', { dur: 0.5, intensity: 16, forceShake: true });
-      sfx('bossIncoming');
       sfx('revive');
+
+      projectiles = [];
+      lightningBolts = [];
+      towers.forEach(t => {
+        t.target = null;
+        t.isLockedOn = false;
+        t.lockOnTimer = 0;
+      });
 
       const numWps = WAYPOINTS.length;
       const cumDist = [0];
