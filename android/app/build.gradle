@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "io.github.synthwave.defense.dev"
+    namespace = "com.snowyslopes.synthwavedefense.dev"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.synthwave.defense.dev"
+        applicationId "com.snowyslopes.synthwavedefense.dev"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

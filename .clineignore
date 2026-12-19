@@ -1,0 +1,14 @@
+*.pdf
+*.doc
+*.docx
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.svg
+*.mp3
+*.wav
+*.ogg
+dist/
+build/
+.git/

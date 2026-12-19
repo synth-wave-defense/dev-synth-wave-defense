@@ -55,8 +55,8 @@ jobs:
             sed -i '/verifyAndMountAssetCache();/d' "$MAIN_ACT"
           fi
           # Switch applicationId from .dev to production ID in build.gradle & capacitor.config.json
-          sed -i 's/io\.github\.synthwave\.defense\.dev/io.github.synthwave.defense/g' android/app/build.gradle
-          sed -i 's/io\.github\.synthwave\.defense\.dev/io.github.synthwave.defense/g' capacitor.config.json
+          sed -i 's/com\.snowyslopes\.synthwavedefense\.dev/com.snowyslopes.synthwavedefense/g' android/app/build.gradle
+          sed -i 's/com\.snowyslopes\.synthwavedefense\.dev/com.snowyslopes.synthwavedefense/g' capacitor.config.json
           npx cap sync android
 
       - name: Sync Capacitor for Development
