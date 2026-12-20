@@ -22,7 +22,7 @@ if (fs.existsSync(devDir)) {
 });
 
 console.log('=== [2/5] Injecting Production Stage & Dead-Code Markers ===');
-['index.html', 'telemetry.js', 'engine.js'].forEach(file => {
+['index.html', 'telemetry.js', 'engine_state.js', 'engine_meta.js', 'engine_combat.js', 'ui_screens_nav.js'].forEach(file => {
   const fp = path.join(WWW_DIR, file);
   if (!fs.existsSync(fp)) return;
   let content = fs.readFileSync(fp, 'utf8');
@@ -46,7 +46,7 @@ if (fs.existsSync(runtimeMetaFile)) {
 }
 
 // 2. Обфускация игровой логики и баланса (data.js, levels_data.js, engine.js) с RC4 и без SourceMaps
-['data.js', 'levels_data.js', 'engine.js'].forEach(file => {
+['data.js', 'levels_data.js', 'engine_state.js', 'engine_meta.js', 'engine_combat.js'].forEach(file => {
   const fp = path.join(WWW_DIR, file);
   if (!fs.existsSync(fp)) return;
   execSync(
